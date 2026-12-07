@@ -44,5 +44,17 @@ return [
     ],
     'menu_items' => [
         'title' => 'Menüeinträge',
+        'model_label' => 'Menüeintrag',
+        'label' => 'Menübeschriftung',
+        'label_for_locale' => 'Menübeschriftung (:locale)',
+        'label_help' => 'Zum Übersetzen die Sprache über die Schaltfläche in der Kopfzeile wechseln.',
+        'url_placeholder' => 'https://example.com oder /kontakt',
+        'link_types' => [
+            'page' => 'Seite',
+            'external' => 'Externe URL',
+            'custom' => 'Eigene URL',
+            'header' => 'Überschrift',
+            'separator' => 'Trennlinie',
+        ],
     ],
 ];

@@ -44,5 +44,17 @@ return [
     ],
     'menu_items' => [
         'title' => 'Menu Items',
+        'model_label' => 'menu item',
+        'label' => 'Menu Label',
+        'label_for_locale' => 'Menu Label (:locale)',
+        'label_help' => 'Switch language using the button in the header to translate this label.',
+        'url_placeholder' => 'https://example.com or /contact',
+        'link_types' => [
+            'page' => 'Page',
+            'external' => 'External URL',
+            'custom' => 'Custom URL',
+            'header' => 'Header',
+            'separator' => 'Separator',
+        ],
     ],
 ];

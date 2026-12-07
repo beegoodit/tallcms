@@ -2,7 +2,9 @@
 
 namespace TallCms\Cms\Filament\Pages;
 
+use Filament\Actions\Action;
 use Filament\Actions\CreateAction;
+use Filament\Actions\DeleteAction;
 use Filament\Actions\EditAction;
 use Filament\Forms\Components\Hidden;
 use Filament\Forms\Components\Select;
@@ -35,6 +37,34 @@ class MenuItemsManager extends NestedsetPage
      * Active locale for translations (consistent with LaraZeus LocaleSwitcher)
      */
     public ?string $activeLocale = null;
+
+    public function getTitle(): string
+    {
+        return __('tallcms::pages.menu_items.title');
+    }
+
+    /**
+     * Words the create button ("New menu item"). Without it the button
+     * reads the model's class name: "New tallcms menu item".
+     */
+    public static function getModelLabel(): string
+    {
+        return __('tallcms::pages.menu_items.model_label');
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    public static function linkTypeOptions(): array
+    {
+        return [
+            'page' => __('tallcms::pages.menu_items.link_types.page'),
+            'external' => __('tallcms::pages.menu_items.link_types.external'),
+            'custom' => __('tallcms::pages.menu_items.link_types.custom'),
+            'header' => __('tallcms::pages.menu_items.link_types.header'),
+            'separator' => __('tallcms::pages.menu_items.link_types.separator'),
+        ];
+    }
 
     public function mount(): void
     {
@@ -232,11 +262,32 @@ class MenuItemsManager extends NestedsetPage
     }
 
     /**
+     * The tree's row stretches its actions to the row's height. Filament pins
+     * a link's label to the text baseline, so in a stretched link the label
+     * sits at the top and the icon in the middle. Centring the action itself
+     * keeps icon and label on one line.
+     *
+     * @var array<string, string>
+     */
+    private const ROW_ACTION_ATTRIBUTES = ['style' => 'align-self: center'];
+
+    public function createChildAction(): Action
+    {
+        return parent::createChildAction()->extraAttributes(self::ROW_ACTION_ATTRIBUTES);
+    }
+
+    public function deleteAction(): DeleteAction
+    {
+        return parent::deleteAction()->extraAttributes(self::ROW_ACTION_ATTRIBUTES);
+    }
+
+    /**
      * Override editAction to handle translations
      */
     public function editAction(): EditAction
     {
         return parent::editAction()
+            ->extraAttributes(self::ROW_ACTION_ATTRIBUTES)
             ->fillForm(function (Model $record): array {
                 $data = $record->toArray();
 
@@ -288,24 +339,18 @@ class MenuItemsManager extends NestedsetPage
 
             TextInput::make('label')
                 ->label(fn () => tallcms_i18n_enabled()
-                    ? 'Menu Label ('.$this->getLocaleLabel($this->activeLocale ?? $this->getDefaultTranslatableLocale()).')'
-                    : 'Menu Label')
+                    ? __('tallcms::pages.menu_items.label_for_locale', ['locale' => $this->getLocaleLabel($this->activeLocale ?? $this->getDefaultTranslatableLocale())])
+                    : __('tallcms::pages.menu_items.label'))
                 ->required()
                 ->maxLength(255)
                 ->placeholder(__('tallcms::fields.home'))
                 ->helperText(fn () => tallcms_i18n_enabled()
-                    ? 'Switch language using the button in the header to translate this label.'
+                    ? __('tallcms::pages.menu_items.label_help')
                     : null),
 
             Select::make('type')
                 ->label(__('tallcms::fields.link_type'))
-                ->options([
-                    'page' => 'Page',
-                    'external' => 'External URL',
-                    'custom' => 'Custom URL',
-                    'header' => 'Header',
-                    'separator' => 'Separator',
-                ])
+                ->options(static::linkTypeOptions())
                 ->required()
                 ->live()
                 ->afterStateUpdated(fn (callable $set) => $set('page_id', null))
@@ -336,7 +381,7 @@ class MenuItemsManager extends NestedsetPage
                     // translatable JSON columns render as strings, not "[object Object]".
                     return $query->get()
                         ->mapWithKeys(fn (CmsPage $page) => [
-                            $page->id => (string) ($page->title ?: __('Untitled')),
+                            $page->id => (string) ($page->title ?: __('tallcms::ui.untitled')),
                         ])
                         ->all();
                 })
@@ -347,7 +392,7 @@ class MenuItemsManager extends NestedsetPage
             TextInput::make('url')
                 ->label(__('tallcms::fields.url'))
                 ->required()
-                ->placeholder('https://example.com or /contact')
+                ->placeholder(__('tallcms::pages.menu_items.url_placeholder'))
                 ->visible(fn (Get $get): bool => in_array($get('type'), ['external', 'custom'])),
 
             Toggle::make('is_active')
