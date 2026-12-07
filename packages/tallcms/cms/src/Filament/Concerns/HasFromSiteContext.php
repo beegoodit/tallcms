@@ -15,9 +15,10 @@ use TallCms\Cms\Models\Site;
  * When a user enters the page editor from a Site relation manager (Sites
  * → Pages → Edit), the receiving page captures `?from_site=<id>` at
  * mount() and threads it through the rest of the lifecycle as a Livewire
- * property. After save / delete the user is sent back to the originating
- * Site edit page instead of the global Pages index — preserving the
- * site-context the user was working in.
+ * property. After creating or deleting a page the user is sent back to the
+ * originating Site edit page instead of the global Pages index — preserving
+ * the site-context the user was working in. Saving an existing page keeps
+ * the user on that page; the "back to site" header action leads back.
  *
  * The query param is read ONCE in mount(); afterward the captured
  * property is durable across Livewire `/livewire/update` round trips

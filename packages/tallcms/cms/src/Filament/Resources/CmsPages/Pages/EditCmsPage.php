@@ -42,11 +42,6 @@ class EditCmsPage extends EditRecord
         return $name ? "Editing within site: {$name}" : null;
     }
 
-    protected function getRedirectUrl(): ?string
-    {
-        return $this->fromSiteUrl() ?? parent::getRedirectUrl();
-    }
-
     protected function getHeaderActions(): array
     {
         return array_values(array_filter([
